@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MusicFree iOS 三项能力原生替代方案</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#ffffff; --ink:#1b2330; --muted:#5b6879;
+    --line:#e3e8ef; --blue:#2563eb; --blue-soft:#eef4ff;
+    --green:#0f766e; --green-soft:#e9f7f4; --amber:#a16207; --amber-soft:#fff7e6;
+    --red:#b42318; --red-soft:#fef3f2; --code:#f1f4f8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.75;font-size:15px}
+  .wrap{max-width:1080px;margin:0 auto;padding:40px 24px 80px}
+  header{background:linear-gradient(135deg,#1e3a8a,#2563eb 60%,#3b82f6);color:#fff;
+    border-radius:18px;padding:38px 40px;margin-bottom:28px;box-shadow:0 10px 30px rgba(37,99,235,.18)}
+  header h1{margin:0 0 10px;font-size:30px;letter-spacing:.3px}
+  header p{margin:0;opacity:.92;font-size:15px}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);
+    padding:5px 12px;border-radius:999px;font-size:12.5px}
+  h2{font-size:21px;margin:38px 0 16px;padding-left:12px;border-left:4px solid var(--blue)}
+  h3{font-size:16.5px;margin:24px 0 10px}
+  p{margin:10px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:22px 26px;margin:14px 0;box-shadow:0 1px 3px rgba(16,24,40,.04)}
+  .lead{font-size:16px;background:var(--blue-soft);border-color:#cfe0ff}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
+  .grid .card{margin:0}
+  .grid h3{margin:0 0 8px;font-size:15px}
+  .tag{display:inline-block;font-size:11.5px;font-weight:600;padding:3px 9px;
+    border-radius:6px;margin-bottom:10px;letter-spacing:.2px}
+  .t-done{background:var(--green-soft);color:var(--green)}
+  .t-part{background:var(--amber-soft);color:var(--amber)}
+  .t-hard{background:var(--red-soft);color:var(--red)}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px;background:#fff}
+  th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+  th{background:#f0f4f9;font-weight:600;color:#334155}
+  tr:nth-child(even) td{background:#fafbfd}
+  code{background:var(--code);padding:2px 6px;border-radius:5px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:16px 18px;
+    overflow-x:auto;font-size:12.8px;line-height:1.6;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit}
+  .flow{display:grid;grid-template-columns:1fr 32px 1fr 32px 1fr;gap:8px;
+    align-items:stretch;margin:18px 0}
+  .flow .node{background:#fff;border:1px solid var(--line);border-radius:12px;
+    padding:14px;text-align:center;font-size:13px}
+  .flow .node b{display:block;font-size:14px;margin-bottom:5px;color:var(--blue)}
+  .flow .arrow{display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:20px}
+  .note{border-left:4px solid var(--amber);background:var(--amber-soft);
+    padding:14px 18px;border-radius:0 10px 10px 0;margin:16px 0;font-size:14px}
+  .danger{border-left:4px solid var(--red);background:var(--red-soft);
+    padding:14px 18px;border-radius:0 10px 10px 0;margin:16px 0;font-size:14px}
+  .ok{border-left:4px solid var(--green);background:var(--green-soft);
+    padding:14px 18px;border-radius:0 10px 10px 0;margin:16px 0;font-size:14px}
+  ul,ol{padding-left:22px;margin:10px 0}
+  li{margin:6px 0}
+  .step{display:flex;gap:14px;margin:16px 0;align-items:flex-start}
+  .step .n{flex:0 0 30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+  .step .body{flex:1}
+  .step .body b{display:block;margin-bottom:3px}
+  .small{font-size:13px;color:var(--muted)}
+  footer{margin-top:46px;padding-top:20px;border-top:1px solid var(--line);
+    color:var(--muted);font-size:12.5px}
+  @media(max-width:760px){.grid,.flow{grid-template-columns:1fr}.flow .arrow{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>MusicFree iOS 三项能力的原生替代方案</h1>
+  <p>不照搬 Android，用 iOS 自己的形态实现：灵动岛 / 锁屏实时活动、App 内歌词浮层、AVFoundation 内嵌歌词、应用内元数据覆盖层</p>
+  <div class="meta">
+    <span>2026-11-12 更新</span>
+    <span>适配版本 v1.1.2 (build 4)</span>
+    <span>上游 v1.0.0-beta.4</span>
+    <span>RN 0.76.5 / Expo 52</span>
+    <span>目标：未签名 IPA</span>
+    <span>静态校验 115/115</span>
+    <span>Widget Extension 已接线并进包</span>
+    <span>启动闪退根因已修复</span>
+  </div>
+</header>
+
+<div class="card lead">
+  <p style="margin-top:0"><b>一句话结论：</b>这三项能力此前被归为「iOS 降级项」是不准确的。真正的限制只有一个 —— <b>iOS 不允许跨 App 的系统悬浮窗</b>；另外两项只是当时没实现。现在按 iOS 平台能力重新设计后，<b>三项都已实现并编进产物</b>：内嵌歌词读取、应用内元数据覆盖层默认启用，灵动岛 / 锁屏实时活动的 Widget Extension 也已由 <code>scripts/inject_live_activity.py</code> 自动接线，当前 IPA 内含 <code>PlugIns/MusicFreeLiveActivity.appex</code>。<b>它不再是可选增强，自签时必须一起签</b>（见 <a href="signing-and-crash-guide.html">《签名与闪退排查》</a>）。</p>
+  <p style="margin-bottom:0"><b>第二批（适配版本 v1.1.0 / build 2）：</b>把灵动岛从「能显示」做到「显示对」 —— 锁屏 / 灵动岛现在显示真实歌名与歌手、暂停态、上一句 / 当前句 / 翻译 / 下一句与播放进度条；实时活动生命周期改为幂等（已有活动只更新、不重复创建，关闭桌面歌词主动收起），RNTP 4Hz 进度事件经约 1Hz 心跳与 Swift 250ms 节流后才写入 ActivityKit。同时把 App 版本、build number、IPA 文件名与 Release tag 从上游 tag 解耦为独立的 <code>ADAPTER_VERSION</code> / <code>ADAPTER_BUILD</code>，产物改名为 <code>MusicFree-v1.1.0-ios-unsigned.ipa</code>。<b>这些运行时行为仍需真机确认</b>，完整 Xcode 编译结论以 CI 为准。</p>
+</div>
+
+<div class="ok">
+  <p style="margin-top:0"><b>首个出包的构建记录（2026-11-10，该产物现已弃用）：</b>云端 macOS runner 第三次构建 <code>42845832731</code> 成功，产出 <code>MusicFree-v1.0.0-beta.4-unsigned.ipa</code>（源码提交 <code>83fd6c4</code>）。<b>该包缺少 <code>SplashScreen.storyboardc</code>，自签后真机启动会闪退，请勿再使用；请改用 <code>f70b008</code> 之后的修复版 IPA。</b></p>
+  <table style="margin-bottom:0">
+    <tr><th>大小 / SHA-256</th><td>7,231,214 字节 · <code>7621d1092d7f671c40a04cab50fcdb67a3926672925af62c73c039c4dc506da2</code></td></tr>
+    <tr><th>结构</th><td><code>Payload/MusicFree.app</code>，内嵌 <code>main.jsbundle</code>，arm64 thin Mach-O，84 个 zip 条目</td></tr>
+    <tr><th>签名</th><td>无 <code>_CodeSignature</code> / <code>embedded.mobileprovision</code> / <code>CodeResources</code> / <code>SC_Info</code> → <code>VERIFY OK</code></td></tr>
+    <tr><th>标识与能力</th><td><code>com.musicfree.ios.unsigned</code> · 1.0.0 (1) · iOS 15.1+ · <code>UIBackgroundModes=audio</code> · <code>NSSupportsLiveActivities=true</code></td></tr>
+    <tr><th>灵动岛现状（仅指这个已弃用旧包）</th><td>当时 Info.plist 已声明实时活动能力，但这个包内<b>没有 .appex</b>，Swift 文件尚未加入任何 target，所以 <code>MFLiveActivityController</code> 恒为 nil、每次调用静默 no-op。<b>此问题后续已修复</b>：<code>scripts/inject_live_activity.py</code> 会自动创建 Widget Extension target、挂接 Swift 源码、添加 Embed App Extensions 拷贝阶段；当前包（v1.1.0，CI run <code>43164883366</code>，SHA-256 <code>5aa12af1…</code>）已含 <code>.appex</code> 与版本 provenance，并通过 <code>verify_ipa.py --expected-version 1.1.0</code> 校验。</td></tr>
+  </table>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <span class="tag t-done">已实现 · 默认启用</span>
+    <h3>内嵌歌词读取</h3>
+    <p class="small">AVFoundation 读 ID3v2 <code>USLT</code>/<code>SYLT</code> 与 iTunes <code>©lyr</code> 帧，等价 Android jaudiotagger 的 <code>FieldKey.LYRICS</code>。外置 <code>.lrc</code> 一直可用。</p>
+  </div>
+  <div class="card">
+    <span class="tag t-done">已实现 · 默认启用</span>
+    <h3>ID3 写入</h3>
+    <p class="small">不改写音频二进制。编辑结果存进 <code>Documents/</code> 覆盖层，读取时与文件标签合并。用户看到的「改标签」效果一致，沙盒原文件不受影响。</p>
+  </div>
+  <div class="card">
+    <span class="tag t-done">两层均已进包</span>
+    <h3>状态栏 / 悬浮歌词</h3>
+    <p class="small">前台用 App 内可拖动歌词浮层（已实现）；后台 / 锁屏用灵动岛 + 锁屏实时活动（<b>已自动接线并随包产出 .appex</b>）。系统需 iOS 16.1+，入口是「设置 → 歌词 → 桌面歌词」。</p>
+  </div>
+</div>
+
+<h2>一、为什么不能照搬 Android</h2>
+
+<table>
+  <tr><th>Android 做法</th><th>iOS 现实</th><th>结论</th></tr>
+  <tr><td><code>SYSTEM_ALERT_WINDOW</code> 跨 App 悬浮窗，覆盖状态栏</td><td>没有公开等价能力。App 只能在自己的 window 树里绘制，退到后台后更不可能覆盖别的 App</td><td>形态必须改变，不能「移植」</td></tr>
+  <tr><td>jaudiotagger 用 <code>AudioFileIO.read()</code> + <code>commit()</code> 写 ID3</td><td>AVFoundation 只读元数据、不提供 ID3 写回；自写 frame 写入器会改写用户的音频文件，在沙盒里既危险又容易损坏</td><td>换成应用内覆盖层</td></tr>
+  <tr><td>jaudiotagger 读 <code>FieldKey.LYRICS</code></td><td>AVFoundation 的 <code>asset.metadata</code> 能读 ID3v2 USLT/SYLT（此前误判为「无公开 API」，已纠正）</td><td>可以等价实现</td></tr>
+  <tr><td>锁屏 / 状态栏逐行歌词</td><td><code>MPNowPlayingInfoCenter</code> 无法放逐行歌词；Apple Music 的锁屏逐行歌词是私有能力。<b>Live Activity 是唯一的公开路径</b></td><td>用灵动岛 / 锁屏实时活动</td></tr>
+</table>
+
+<h2>二、总体架构</h2>
+
+<div class="flow">
+  <div class="node"><b>上游 JS</b><code>lyricManager.ts</code><br><code>plugin.ts getLyric()</code><br>完全不改</div>
+  <div class="arrow">→</div>
+  <div class="node"><b>Metro 平台覆盖</b><code>*.index.ios.ts</code><br>委托 Pod + 联动实时活动</div>
+  <div class="arrow">→</div>
+  <div class="node"><b>iOS 原生层</b>本地 CocoaPods Pod<br>浮层 / ID3 / 覆盖层<br>+ 可选 Swift 控制器</div>
+</div>
+
+<div class="flow">
+  <div class="node"><b>前台显示</b>可拖动歌词浮层<br>透明 UIWindow + 触摸穿透</div>
+  <div class="arrow">+</div>
+  <div class="node"><b>后台 / 锁屏显示</b>ActivityKit Live Activity<br>灵动岛 compact / expanded</div>
+  <div class="arrow">+</div>
+  <div class="node"><b>歌词来源</b>AVFoundation 内嵌帧<br>→ 同名 .lrc<br>→ 插件在线歌词</div>
+</div>
+
+<p class="small">关键设计：<b>上游源码零侵入</b>。所有实现放在 <code>overlay/</code> 新增文件里，靠 Metro 的 <code>index.ios.ts</code> 平台后缀和本地 CocoaPods Pod 生效；<code>prepare.sh</code> 每次从干净的上游 tag 重新检出并重放，因此上游发新版时这套替代方案不会被冲掉。</p>
+
+<h2>三、逐项方案</h2>
+
+<h3>3.1 状态栏歌词 → 前台浮层（已实现）</h3>
+
+<p><code>LyricUtilModule.m</code> 复用 Android 侧<b>完全相同</b>的 JS 接口（<code>showStatusBarLyric</code> / <code>setStatusBarLyricText</code> / <code>hideStatusBarLyric</code> / 各种样式 setter），把「系统悬浮窗」换成 App 自己的一个透明 <code>UIWindow</code>：</p>
+
+<ul>
+  <li>卡片可拖动（<code>UIPanGestureRecognizer</code>），位置/宽度/字号/对齐/颜色都从上游传来的 <code>config</code> 映射；同时兼容 <code>0..1</code> 与 <code>0..100</code> 两种百分比、<code>#RRGGBB</code> 与 Android <code>0xAARRGGBB</code> 整数颜色。</li>
+  <li>自定义 <code>-hitTest:withEvent:</code> 让卡片之外的触摸<b>穿透到下面的 App</b>，否则全屏 window 会让整个 MusicFree 点不动。</li>
+  <li><code>checkSystemAlertPermission</code> 改为返回 <code>YES</code>（App 内浮层不需要系统权限），这样上游设置里的「开启桌面歌词」开关才真正能打开。</li>
+  <li>所有 UI 操作强制主线程；window 用 <code>UIWindowScene</code> 初始化且<b>不</b>调用 <code>makeKeyAndVisible</code>，避免抢走 RN 的 keyWindow。</li>
+</ul>
+
+<div class="note"><b>边界：</b>浮层只在 App 前台可见，进入后台或锁屏后消失。这正是下面灵动岛那一层要补的场景，两者是互补而不是重复。</div>
+
+<h3>3.2 状态栏歌词 → 灵动岛 / 锁屏实时活动（已接线，随包产出）</h3>
+
+<p>用 <code>ActivityKit</code> + Widget Extension 显示当前歌词行。iOS 16.1 起所有机型在锁屏显示，iPhone 14 Pro 及以后机型额外显示在灵动岛。</p>
+
+<p><b>接线方式变了：</b>早期版本里这些 Swift 文件只是「源码齐备、默认不入 target」，导致 <code>NSClassFromString(@"MFLiveActivityController")</code> 恒为 nil、灵动岛永远空白。现在 <code>prepare.sh</code> 每轮会经 <code>inject_ios.py</code> 调用 <code>scripts/inject_live_activity.py</code>，幂等地往重新检出的 <code>project.pbxproj</code> 里写入 <code>PBXNativeTarget</code>、源文件引用、<code>PBXCopyFilesBuildPhase</code>（<code>dstSubfolderSpec = 13</code>，即 <code>PlugIns</code>）与 target 依赖 —— 因为 <code>upstream/</code> 每次都会被重置，接线必须放在脚本里，不能只改一次工程文件。</p>
+
+<table>
+  <tr><th>组成</th><th>文件</th><th>归属 target</th></tr>
+  <tr><td>活动数据模型</td><td><code>MusicFreeLyricAttributes.swift</code>（带 <code>@available(iOS 16.1, *)</code>）</td><td>主 App + Extension</td></tr>
+  <tr><td>ActivityKit 控制器（启动 / 更新 / 结束 / 节流）</td><td><code>MusicFreeLiveActivityController.swift</code></td><td>主 App</td></tr>
+  <tr><td>SwiftUI 界面（锁屏 + 灵动岛 compact/expanded/minimal）</td><td><code>MusicFreeLiveActivityWidget.swift</code></td><td>Extension</td></tr>
+  <tr><td>Extension 配置</td><td><code>LiveActivity/Info.plist</code>（<code>NSExtensionPointIdentifier = com.apple.widgetkit-extension</code>，<code>MinimumOSVersion = 16.1</code>）</td><td>Extension</td></tr>
+  <tr><td>RN 桥</td><td><code>MusicFreeLiveActivityModule.{h,m}</code></td><td>本地 Pod（默认已编译）</td></tr>
+  <tr><td><b>工程接线（自动、幂等）</b></td><td><code>scripts/inject_live_activity.py</code> → Widget Extension target <code>MusicFreeLiveActivity</code>、id <code>com.musicfree.ios.unsigned.lyrics</code>、Embed App Extensions 拷贝阶段</td><td>由 <code>prepare.sh</code> 每轮重放</td></tr>
+  <tr><td>产物护栏</td><td><code>verify_ipa.py</code>（缺 <code>.appex</code> 或 extension point 错误 → 硬失败）+ <code>selftest_verify_ipa.py</code>（故意删掉 <code>PlugIns/</code> 的假包必须被拒收）</td><td>CI 行为测试</td></tr>
+</table>
+
+<p><b>第二批（v1.1.0）的状态契约：</b><code>ActivityAttributes</code> 在 <code>request</code> 之后不可变，早期把 <code>title / artist</code> 放在 attributes 里，切歌时标题永远显示写死的 <code>"MusicFree"</code>。现在 <code>ContentState</code> 承载全部 UI 状态（<code>title / artist / lyric / translation / previousLyric / nextLyric / isPlaying / duration / elapsed</code>），attributes 只剩不可变的 <code>source</code>；Swift 控制器以 <code>applyState(_ json:)</code> 为单一入口，RN 侧任何变更都转成一段 JSON patch。</p>
+
+<p>更新链路：<code>TrackPlayer</code> 的 4Hz <code>PlaybackProgressUpdated</code> → <code>overlay/src/native/liveActivity/index.ios.ts</code> 状态发布器（<code>installed</code> guard，读取 <code>currentMusic</code> / <code>currentLyricItem</code> / 翻译开关）→ <code>applyState</code> JSON patch → ObjC 桥（主线程派发）→ Swift 控制器（250ms 节流、幂等 start / stop）→ <code>Activity.update(using:)</code>。<code>lyricUtil/index.ios.ts</code> 只管 App 内浮层，桌面歌词开关发 <code>{"action":"start"}</code> / <code>{"action":"stop"}</code>，不再推歌词文本，也避免和 <code>lyricManager</code> 形成循环依赖。</p>
+
+<pre><code>// 所有 UI 状态都在 ContentState，attributes 只剩 source
+public struct ContentState: Codable, Hashable {
+    var title: String;          var artist: String
+    var lyric: String;          var translation: String?
+    var previousLyric: String?; var nextLyric: String?
+    var isPlaying: Bool;        var duration: Double
+    var elapsed: Double
+}
+// 有活动只 update，无活动才 request；pushType: nil = 本地更新
+if activities.isEmpty {
+    _ = try Activity.request(attributes: ..., contentState: state, pushType: nil)
+} else {
+    for activity in activities { Task { await activity.update(using: state) } }
+}</code></pre>
+
+<ul>
+  <li><b>不用推送更新</b>：自签的未签名 IPA 拿不到可靠的 APNs 配置；<code>UIBackgroundModes = audio</code> 让进程在后台存活，歌词行可以持续本地更新。</li>
+  <li><b>4Hz → ~1Hz → 250ms 节流</b>：播放进度事件提到 0.25s，但曲目、歌词行、播放态、seek 之外的变化只在约 1Hz 心跳里写入；Swift 侧再做 250ms 最小间隔节流。既让歌词更贴声音，又不会撞 ActivityKit 的更新预算与 4 KB 状态上限。</li>
+  <li><b>本批新增的显示能力</b>：真实歌名 / 歌手、<code>isPlaying</code> 暂停态、上一句 / 当前句 / 翻译 / 下一句，以及 <code>ProgressView(value: elapsed/duration)</code> 进度条。进度条刻意不用 iOS 16 专属的 <code>ProgressView(timerInterval:)</code>：本机只有 CommandLineTools、没有 iOS SDK，无法对该 API 做类型检查，改由 1Hz 的 <code>elapsed</code> 驱动普通进度视图更稳。</li>
+  <li><b>幂等与收起</b>：<code>start</code> 不再 end / re-request，<code>stop</code> 主动 <code>end</code>；<code>lyricManager.setup()</code> 加 <code>listenersReady</code> 防重复注册，播放器重试不会堆叠卡片或放大歌词事件。</li>
+  <li><b>降级路径仍然保留，但已不是默认状态</b>：ObjC 桥用 <code>NSClassFromString(@"MFLiveActivityController")</code> 运行时解析 Swift 类，并把 <code>-Swift.h</code> 依赖彻底去掉。<b>当前构建已接线，这个分支不会走到</b>；只有接线脚本失效、或被人为移除 target 时才会退回静默 no-op。为防这种静默回退，<code>verify_ipa.py</code> 现在把「产物里没有 <code>.appex</code>」直接判为失败，CI 另有行为测试兜底。</li>
+</ul>
+
+<div class="danger"><b>自签场景的硬约束（当前包必读）：</b>Widget Extension 是独立的 <code>.appex</code>，<b>必须和 <code>.app</code> 一起签</b>：先签 <code>Frameworks/</code> 与 <code>.appex</code>，再签 <code>.app</code>，最后重打 <code>Payload/</code>，且扩展 id <code>com.musicfree.ios.unsigned.lyrics</code> 必须是主 id 的子前缀。AltStore / Sideloadly 默认支持；手动 <code>codesign</code> 需要显式签一遍（完整命令与两份 entitlements 见 <a href="signing-and-crash-guide.html">《签名与闪退排查》§3.2</a>）。<b>不要再「把扩展删掉图省事」</b>：那样产物会被 <code>verify_ipa.py</code> 判失败，且灵动岛/锁屏歌词彻底不可用。签完用 <code>scripts/verify_signed_ipa.sh</code> 自检，它会检查扩展是否存在且签名有效。另外用户在系统设置里关闭「实时活动」时，<code>ActivityAuthorizationInfo().areActivitiesEnabled</code> 为 false，控制器会安静地不启动 —— 这是预期行为，不是签名问题。</div>
+
+<h3>3.3 内嵌歌词读取（已实现）</h3>
+
+<p>此前 <code>Mp3UtilModule.m</code> 只读 <code>asset.commonMetadata</code>，因此拿不到歌词。现在遍历 <code>asset.metadata</code>，按 keySpace 匹配 ID3 的 <code>USLT</code> / <code>SYLT</code>、iTunes 的 <code>©lyr</code>、Vorbis 的 <code>LYRICS</code>，并对 <code>NSData</code> 形式的 USLT payload 做 ID3v2 解码（编码字节 + 3 字节语言 + 描述符终止符 + 文本，支持 ISO-8859-1 / UTF-16 / UTF-8）。</p>
+
+<p>上游 <code>plugin.ts:1048</code> 的 <code>getLyric()</code> 逻辑保持不变：内嵌歌词为空 → 读同名 <code>.lrc</code> → 都没有才交给插件在线歌词。<code>getLyric</code> 外层有 <code>try/catch</code>，解析失败只会回退，不会崩。</p>
+
+<h3>3.4 ID3 写入 → 应用内元数据覆盖层（已实现）</h3>
+
+<p>Android 用 <code>tag.setField(...)</code> 直接改文件；iOS 侧改成把编辑结果持久化到 <code>Documents/musicfree_meta_overrides.json</code>，键为标准化后的文件路径：</p>
+
+<pre><code>getBasicMeta / getMediaMeta = AVFoundation 元数据  ⊕  覆盖层
+getLyric                   = 覆盖层 lyric  &gt;  内嵌 USLT  &gt;  ""（再由上游回退 .lrc）
+getMediaTag                = 合并结果 + 内嵌歌词
+setMediaTag                = 写入覆盖层（不碰音频文件）</code></pre>
+
+<p>这里有个容易被忽略的事实：<b>全仓检索 <code>setMediaTag</code> / <code>getMediaTag</code>，上游 TS/UI 层没有任何调用点</b>，只有接口声明和 Android 原生实现。也就是说「ID3 写入」在 Android 版里也还没接进界面。所以把能力做在 Pod 内部、让现有读取接口直接生效，比补一个没人调用的写入 API 更有意义；将来若要加「编辑歌曲标签」的 UI，直接调 <code>setMediaTag</code> 即可。</p>
+
+<h2>四、工程改动清单</h2>
+
+<table>
+  <tr><th>文件</th><th>动作</th><th>作用</th></tr>
+  <tr><td><code>overlay/ios/LocalPods/.../LyricUtilModule.{h,m}</code></td><td>新增</td><td>App 内可拖动歌词浮层，完整对齐 Android JS 接口</td></tr>
+  <tr><td><code>overlay/ios/LocalPods/.../Mp3UtilModule.m</code></td><td>重写</td><td>内嵌歌词读取 + 元数据覆盖层；保留原有元数据/封面实现</td></tr>
+  <tr><td><code>overlay/ios/LocalPods/.../MusicFreeLiveActivityModule.{h,m}</code></td><td>新增</td><td>RN 桥，运行时解析 Swift，未接 Extension 时静默 no-op</td></tr>
+  <tr><td><code>overlay/src/native/lyricUtil/index.ios.ts</code></td><td>重写</td><td>从 no-op 改为委托 Pod + 联动 Live Activity</td></tr>
+  <tr><td><code>overlay/src/native/mp3Util/index.ios.ts</code></td><td>注释</td><td>说明新的 iOS 行为</td></tr>
+  <tr><td><code>overlay/ios/LiveActivity/*.swift / Info.plist / README.md</code></td><td>新增</td><td>灵动岛完整源码；<b>初版确实不入 target，现已由注入脚本自动接线</b>（见下表）</td></tr>
+  <tr><td><code>scripts/inject_ios.py</code></td><td>修改</td><td>注入 <code>NSSupportsLiveActivities</code>、后台音频 / ATS / 文件共享、Bundle ID、<code>SplashScreen.storyboard</code>；<b>「改用 plist 启动屏」的初版做法后来被推翻</b>，见第五节更正</td></tr>
+  <tr><td><code>scripts/build_unsigned_ipa.sh</code></td><td>修改</td><td>显式 <code>-sdk iphoneos</code></td></tr>
+  <tr><td><code>scripts/verify_adaptation.py</code></td><td>修改</td><td>静态校验从 19 项扩到当时 35 项，<b>当前 113 项</b></td></tr>
+  <tr><td><code>README.md / VERIFICATION.md</code></td><td>修改</td><td>方案说明与验证记录</td></tr>
+</table>
+
+<p class="small">下表是首次交付之后的关键演进，也是当前基线的真实状态：</p>
+
+<table>
+  <tr><th>文件</th><th>作用</th></tr>
+  <tr><td><code>scripts/inject_live_activity.py</code></td><td>幂等创建 Widget Extension target、Swift 源文件引用、<code>PlugIns</code> 拷贝阶段与 target 依赖；由 <code>inject_ios.py</code> 在每轮 <code>prepare.sh</code> 中调用</td></tr>
+  <tr><td><code>scripts/inject_ios.py</code>（本批新增）</td><td>注入 <code>CFBundleURLTypes</code>（<code>musicfree://</code>）、<code>CFBundleDocumentTypes</code> + <code>UTImportedTypeDeclarations</code>（音频与 <code>.lrc</code> 导入）、插件沙盒 <code>os/platform</code> 改为 <code>Platform.OS</code>、版本检查与备份恢复请求独立 30s 超时</td></tr>
+  <tr><td><code>scripts/verify_ipa.py</code> / <code>selftest_verify_ipa.py</code></td><td>缺 <code>.appex</code> 或 extension point 错误直接硬失败；行为测试验证「故意删掉扩展的假包确实被拒收」，避免注入器与验证器同源字符串的自证循环</td></tr>
+  <tr><td><code>scripts/check_injected_ts.js</code> / CI workflow</td><td>对 12 个注入后的 TS/TSX 做 <code>transpileModule</code> 语法检查；CI 增加 npm / Pods 缓存与脚本语法门禁</td></tr>
+  <tr><td><code>scripts/verify_signed_ipa.sh</code></td><td>签名后自检增加「扩展是否存在」硬检查，防止自签工具静默丢掉 <code>PlugIns/</code></td></tr>
+  <tr><td><code>ADAPTER_VERSION</code> / <code>ADAPTER_BUILD</code> / <code>scripts/bump_version.py</code></td><td>适配版本与上游 tag 解耦：App 版本 <code>1.1.0</code>、build <code>2</code>，驱动 pbxproj、Info.plist、IPA 文件名与 Release tag；<code>--expected-version</code> 会拒收旧包</td></tr>
+  <tr><td><code>overlay/ios/LiveActivity/*.swift</code></td><td>第二批重写：<code>ContentState</code> 承载全部 UI 状态；控制器单一 <code>applyState</code> 入口、幂等 start / stop、主线程派发、250ms 节流；Widget 显示真实歌名歌手、暂停态、翻译 / 上下句与进度条</td></tr>
+  <tr><td><code>overlay/src/native/liveActivity/index.ios.ts</code> / ObjC 桥</td><td>新增 RN 状态发布器与统一 JSON patch 桥；4Hz 进度事件 → ~1Hz ActivityKit 更新；<code>lyricManager.setup()</code> 加监听去重 guard</td></tr>
+  <tr><td><code>scripts/verify_adaptation.py</code> / <code>check_injected_ts.js</code></td><td>静态校验 69 → <b>113 项</b>，注入 TS 语法检查 9 → <b>12 个</b>文件，新增 <code>ContentState</code> 结构解析、版本 provenance 与 Swift 控制器结构断言</td></tr>
+</table>
+
+<h2>五、顺带修掉的云端构建阻塞</h2>
+
+<p>第二次云端构建 <code>42838707999</code> 已经跑完 60+ 个 RN/Expo 依赖的编译，最后失败在：</p>
+
+<pre><code>LaunchScreen.storyboard: error: iOS 18.2 Platform Not Installed.
+Command SwiftCompile failed with a nonzero exit code
+** ARCHIVE FAILED **  (3 failures)</code></pre>
+
+<p>日志里只有一条真正的 <code>error:</code> —— <code>ibtool</code> 编译 RN 模板的启动屏 storyboard 时在 macOS runner 上找不到对应 platform，SwiftCompile 是级联取消。修法是确定性的：<code>inject_ios.py</code> 幂等移除 storyboard 在 Resources 阶段的引用，改用 iOS 14+ 的 <code>UILaunchScreen</code> plist 启动屏（完全没有 ibtool 步骤），同时 <code>xcodebuild</code> 显式指定 <code>-sdk iphoneos</code>。<code>plutil -lint project.pbxproj</code> 已确认改动后的工程文件语法有效。</p>
+
+<div class="ok"><b>第三次构建 <code>42845832731</code> 已成功（当时的历史状态）：</b><code>prepare.sh</code> 35/35 → <code>npm ci</code> → <code>pod install</code> → <code>xcodebuild -sdk iphoneos ... CODE_SIGNING_ALLOWED=NO</code> 全链路通过。三个新增 Objective-C 模块（浮层 / ID3 / Live Activity 桥）都通过了 Clang 编译与链接，<code>main.jsbundle</code> 也已嵌入。</div>
+
+<div class="danger"><b>后续更正（重要）：</b>上面关于「移除 storyboard 是确定性修法」的判断已被推翻，中间还走过一次弯路。用户自签后反馈「打开闪退」：追到 Expo SDK 52 源码，<code>SplashScreenManager.showSplashScreen()</code> 在原生启动阶段硬编码 <code>UIStoryboard(name: "SplashScreen", bundle: nil)</code>，找不到该 storyboard 会直接抛异常；上游 RN 模板只有 <code>LaunchScreen.storyboard</code>，Expo pod 也不自带。第一轮 <code>a4f3d63</code> 直接恢复 storyboard 编译，云端 <code>42853265361</code> 仍被 <code>ibtool: iOS 18.2 Platform Not Installed</code> 挡住（证明单独加 <code>-sdk iphoneos</code> 不够）。最终 <code>f70b008</code> 生成一份精简的 <code>SplashScreen.storyboard</code>（去掉旧模板的 <code>&lt;deployment identifier="iOS"/&gt;</code> 等元数据），让系统启动屏与 Expo 共用 <code>SplashScreen.storyboardc</code>，并修正 iOS 上误用 Android API 的两处启动调用。另外包内 <code>Frameworks/hermes.framework</code> 必须由自签工具<b>递归签名</b>，否则 dyld 会在启动阶段终止进程。完整诊断与操作步骤见 <a href="signing-and-crash-guide.html">《签名与闪退排查》</a>。</div>
+
+<div class="danger"><b>再更正（CI 侧）：</b><code>f70b008</code> 的重建 run <code>42857755459</code> 仍被 <code>ibtool: iOS 18.2 Platform Not Installed.</code> 挡住，连精简后的 storyboard 也编译不过 —— 说明问题<b>不在 storyboard 内容</b>。查到 <a href="https://github.com/actions/runner-images/issues/13560">actions/runner-images#13560</a>：2026 年 1 月起的 <code>macos-15</code> 镜像移除了旧版 Xcode 的 iOS runtime，导致任何 storyboard 都无法编译（Xcode 16.2/16.3 均受影响，本地 Mac 与 <code>macos-14</code> 正常）。提交 <code>5228820</code> 在 CI 里补上 <code>xcodebuild -downloadPlatform iOS</code>，并加了一个几秒级的 <code>ibtool --compile</code> 冒烟测试，避免再白跑 18 分钟 archive。精简 XML 与 <code>-sdk iphoneos</code> 都只是保留项，不是修复。</div>
+
+<h2>六、实施顺序</h2>
+
+<div class="step"><div class="n">1</div><div class="body"><b>基础包跑通（已完成 ✅）</b>云端构建已成功产出未签名 IPA，<code>main.jsbundle</code> 已嵌入、无任何签名标记。浮层、ID3 内嵌歌词读取、元数据覆盖层都已编译进包，等待真机验证。</div></div>
+<div class="step"><div class="n">2</div><div class="body"><b>验证前台体验</b>自签安装后播放本地音乐，在设置里打开「开启桌面歌词」，检查浮层可拖动、不挡点击、歌词随播放进度更新；导入一首带 USLT 内嵌歌词的 MP3，确认歌词能被读到。</div></div>
+<div class="step"><div class="n">3</div><div class="body"><b>灵动岛接线（已完成 ✅，无需手工操作）</b>Xcode GUI 加 target 的步骤已废弃：<code>scripts/inject_live_activity.py</code> 在每轮 <code>prepare.sh</code> 里自动完成，产物含 <code>.appex</code>，CI run <code>43142605387</code> 已构建成功（首批全部新步骤均通过）。<b>现在这一步只剩真机验证</b>：自签时按签名指南签好扩展 → 打开「设置 → 歌词 → 桌面歌词」→ 播放并锁屏，确认锁屏卡片 / 灵动岛出现当前歌词。若没有，先用 <code>verify_signed_ipa.sh</code> 排除扩展漏签，再检查系统设置里「实时活动」是否被关闭。</div></div>
+<div class="step"><div class="n">4</div><div class="body"><b>（可选）补标签编辑 UI</b>上游没有调用 <code>setMediaTag</code> 的界面，如果想要「在 App 里改歌名/歌手/歌词」，需要在 UI 层新增入口；原生覆盖层已经就绪。</div></div>
+
+<h2>七、验证状态与边界</h2>
+
+<div class="ok"><b>已验证：</b><code>prepare.sh</code> 静态校验 <b>113 项 0 失败</b>；连续两次重放聚合哈希一致（幂等）；<code>project.pbxproj</code> / 两个 <code>Info.plist</code> 通过 <code>plutil -lint</code>；podspec <code>ruby -c</code>、Python <code>py_compile</code>、shell <code>bash -n</code>、注入后 12 个 TS/TSX 的 <code>transpileModule</code> 语法检查全部通过；<b>云端完整 Release archive 成功</b>，三个 Objective-C 模块与三份 Swift 源码都通过编译链接；<b>云端 CI run <code>43142605387</code> 全步骤通过</b>（脚本语法门禁、注入 TS 语法、<code>ibtool</code> 冒烟、完整 archive、verifier 行为测试），28m37s；<code>verify_ipa.py</code> 确认新包（SHA-256 <code>aaace2c4…</code>，6,963,340 B）未签名、含 JS bundle、含 <code>MusicFreeLiveActivity.appex</code> 且 extension point 正确；<b>从新包内解出的 <code>Info.plist</code> 实测带 <code>musicfree</code> URL scheme、2 个文档类型与 6 个自定义 UTI</b>；行为测试确认删掉 <code>PlugIns/</code> 的假包会被拒收；两份 dSYM 的 UUID 与包内二进制逐一吻合。<br><br><b>第二批（v1.1.0）本地验证：</b>静态校验 <b>113 项 0 失败</b>、二次重放聚合哈希一致（幂等）、12 个注入后 TS/TSX 语法检查通过、3 个 Swift 文件 <code>swiftc -parse</code> 通过、<code>plutil -lint</code> / YAML / 脚本语法门禁通过；<code>MARKETING_VERSION = 1.1.0</code>、<code>CURRENT_PROJECT_VERSION = 2</code> 与两个 provenance key 实测注入；<b>把第一批旧包喂给 <code>--expected-version 1.1.0</code> 会返回 <code>VERIFY FAILED</code></b>，证明版本门禁能拦住错包。注意 <code>swiftc -parse</code> 只做语法解析，<b>该编译结论现已拿到</b>：CI run <code>43164883366</code>（提交 <code>51c06fa</code>，22m23s，22 步全绿）完成完整 Release archive，第二批重写的 Swift / ObjC 代码通过 Xcode 16.2 编译链接；产物 <code>MusicFree-v1.1.0-ios-unsigned.ipa</code> 6,980,457 B、SHA-256 <code>5aa12af1963b4ad2d0093496a988fafd2c77695a14901728aa15864e1c8a5ecb</code>，<code>--expected-version 1.1.0</code> VERIFY OK，dSYM UUID <code>2AA98472-E134-3E9E-933F-9D9D03285AE2</code> / <code>EB845396-A0C4-3E0E-9BC7-86DEE998D74F</code> 与包内 Mach-O 吻合。此次 <code>actions/cache</code> 命中 primary key，比第一批冷启动 28m37s 快约 6 分钟。<br><br><b>v1.1.1 布局修正：</b>真机截图显示展开态内容上下贴边、进度条压底缘、左右过窄 → 只改 Widget 的 spacing / padding（灵动岛 leading / trailing 各 6pt、歌词区行距 2→5 + 8/5pt 内边距、底行 10pt 横向 + 5pt 底部；锁屏卡片左右 18 / 上下 16、行距 7→9），提交 <code>be6ff0c</code>、CI run <code>43169739367</code>（14m45s）重建通过，产物 6,981,531 B、SHA-256 <code>00509108…</code>，版本 <code>1.1.1</code>（build 3），dSYM UUID 与包内 Mach-O 吻合。<br><br><b>v1.1.2 歌词停更修复：</b>真机反馈「滚几次就不动」→ ① <code>listenersReady</code> guard 直接 return 跳过 <code>setup()</code> 尾部的 <code>refreshLyric</code>，播放器重试后解析器失效；② 后台 1 Hz 心跳撞 ActivityKit 更新预算。修法：guard 命中仍 re-arm、15 秒停滞自愈、后台心跳降到 4 秒。提交 <code>6dcf0e0</code>、CI run <code>43174435742</code>，产物 6,982,573 B、SHA-256 <code>92e616c8…</code>。</div>
+
+<div class="danger"><b>仍待验证：</b>① 浮层拖动与触摸穿透、ID3 <code>USLT</code>/<code>SYLT</code> 实际解码、元数据覆盖层读写、后台音频与锁屏联动，这些都需要<b>真机</b>；② 自签工具（Sideloadly / AltStore / ESign）对含 <code>.appex</code> 包的完整重签安装流程；③ 第一批新增的 <code>musicfree://</code> 深链与「文件」App 导入<b>已随 CI run <code>43142605387</code> 进包并核验过 plist 声明</b>，但系统侧行为仍需真机确认「Safari 能唤起 App」「分享菜单出现 MusicFree」；④ CI 缓存已在第二批 run <code>43164883366</code> 中命中 primary key，22m23s 对比第一批冷启动 28m37s 快约 6 分钟（两轮代码不同、runner 负载也不同，<b>不能把全部差异归因于缓存</b>）；⑤ 自动同步的「发现新 tag → 重新构建 → 发 Release」全链路还没真实触发过。这些都不算已完成交付；<b>⑥ 第二批（v1.1.0）新增的切歌标题/歌手刷新、暂停态、翻译与上下句、进度条推进、关闭桌面歌词或播放结束后实时活动是否收起，全部待真机确认</b>；完整 Xcode 编译已由 CI run <code>43164883366</code> 证明通过，但运行时行为仍需真机；⑦ O3 音频会话（来电恢复、耳机拔插、锁屏拖动进度）按路线图单独一批，本批未动。</div>
+
+<h2>八、能力对照总表</h2>
+
+<table>
+  <tr><th>能力</th><th>原 Android</th><th>本方案 iOS</th><th>状态</th></tr>
+  <tr><td>前台歌词悬浮</td><td>系统悬浮窗</td><td>App 内可拖动浮层</td><td>已实现</td></tr>
+  <tr><td>锁屏 / 后台歌词</td><td>状态栏常驻</td><td>Live Activity（锁屏 + 灵动岛）</td><td>已接线进包（待真机确认）</td></tr>
+  <tr><td>内嵌歌词</td><td>jaudiotagger LYRICS</td><td>AVFoundation USLT/SYLT/©lyr</td><td>已实现</td></tr>
+  <tr><td>外置歌词</td><td>同名 .lrc</td><td>同名 .lrc（上游逻辑不变）</td><td>一直可用</td></tr>
+  <tr><td>编辑标签</td><td>改写 ID3 二进制</td><td>应用内元数据覆盖层</td><td>已实现（无 UI 入口）</td></tr>
+  <tr><td>标题 / 歌手 / 专辑 / 时长 / 封面</td><td>MediaMetadataRetriever</td><td>AVFoundation commonMetadata</td><td>已实现</td></tr>
+  <tr><td>插件 / 播放 / 下载 / WebDAV</td><td>JS 层</td><td>JS 层，不变</td><td>不受影响</td></tr>
+  <tr><td>插件一键安装深链</td><td><code>musicfree://</code></td><td><code>CFBundleURLTypes</code> 激活上游已有的 <code>musicfree://install/</code> 处理</td><td>已进包，待真机确认</td></tr>
+  <tr><td>从「文件」App 导入歌曲 / 歌词</td><td>系统分享</td><td><code>CFBundleDocumentTypes</code> + <code>UTImportedTypeDeclarations</code>（mp3/m4a/wav/flac/ogg/… 与 .lrc）</td><td>已进包，待真机确认</td></tr>
+  <tr><td>实时活动显示真实歌名 / 歌手</td><td>状态栏歌词带曲目信息</td><td><code>title / artist</code> 移入 <code>ContentState</code>，切歌只 <code>update</code></td><td>v1.1.0 已实现，待真机确认</td></tr>
+  <tr><td>暂停态 / 翻译 / 上下句</td><td>桌面歌词配置项</td><td><code>isPlaying / translation / previousLyric / nextLyric</code> 全部由状态发布器推送</td><td>v1.1.0 已实现，待真机确认</td></tr>
+  <tr><td>锁屏 / 灵动岛进度条</td><td>桌面歌词进度</td><td><code>ProgressView(value: elapsed/duration)</code>，1Hz <code>elapsed</code> 驱动</td><td>v1.1.0 已实现，待真机确认</td></tr>
+  <tr><td>实时活动生命周期</td><td>覆盖窗口重复调用幂等</td><td>有活动只 <code>update</code>、关闭时主动 <code>end</code>、监听注册去重</td><td>v1.1.0 已实现，待真机确认</td></tr>
+  <tr><td>独立适配版本号</td><td>无</td><td><code>ADAPTER_VERSION</code> / <code>ADAPTER_BUILD</code> + 包内 provenance + 产物版本硬校验</td><td>v1.1.0 已随 run 43164883366 出包并验收（待真机确认）</td></tr>
+</table>
+
+<footer>
+  工程仓库：<code>https://github.com/Beldon1018/musicfree-ios</code> ｜ 上游 <code>maotoumao/MusicFree</code>（AGPL-3.0，本适配层同样受其约束）<br>
+  交付物：<code>MusicFree-v1.1.2-ios-unsigned.ipa</code>（v1.1.2 / build 4，含 <code>.appex</code>，需按签名指南递归重签）、适配工程源码（113 项静态校验 + 自动接线脚本 + 版本工具）、<a href="signing-and-crash-guide.html">《签名与闪退排查》</a>、本文档。<br>
+  不是官方 iOS 版；上游 AGPL-3.0，分发 IPA 时请一并公开对应源码。
+</footer>
+
+</div>
+</body>
+</html>
